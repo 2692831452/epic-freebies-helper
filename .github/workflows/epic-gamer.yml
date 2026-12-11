@@ -3,9 +3,13 @@ name: Epic Awesome Gamer (Scheduled)
 on:
   workflow_dispatch: # 手动触发
   schedule:
-    # 每周四 UTC 15:20 运行一次（北京时间周四 23:20）
-    # 该时间点放在 Epic 周免刷新之后，避免过早触发。
-    - cron: '20 15 * * 4'
+    # Epic 周免刷新时间 = 美东周四 11:00
+    #   夏令时(3-11月): 11:00 EDT = 15:00 UTC
+    #   冬令时(11-3月): 11:00 EST = 16:00 UTC
+    # 上游默认的 15:20 UTC 在冬令时会早 40 分钟，领到的是上一周的旧游戏。
+    # 这里改成 16:20 UTC，对应北京时间周五 00:20。
+    # 圣诞连送期（每天一款）改成: - cron: '20 16 * * *'
+    - cron: '20 16 * * 4'
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true

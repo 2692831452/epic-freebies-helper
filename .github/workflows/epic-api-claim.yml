@@ -1,0 +1,37 @@
+name: Epic API Claim
+
+# 纯 HTTP 领取，不启动浏览器、不调用大模型。
+# 凭据：EPIC_REFRESH_TOKEN（设备授权换来，约一年有效，可重复使用）
+
+on:
+  schedule:
+    # 每天 UTC 16:05（北京 00:05）。
+    # Epic 免费游戏按美东时间 11:00 刷新：
+    #   冬令时 = 16:00 UTC，夏令时 = 15:00 UTC
+    # 每天跑一次，无论夏令时还是冬令时都能覆盖；平时没有免费游戏时直接跳过。
+    - cron: '5 16 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: epic-api-claim
+  cancel-in-progress: false
+
+jobs:
+  claim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Claim free games
+        env:
+          EPIC_REFRESH_TOKEN: ${{ secrets.EPIC_REFRESH_TOKEN }}
+          EPIC_COUNTRY: US
+          EPIC_LOCALE: en-US
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/epic_api_claim.py

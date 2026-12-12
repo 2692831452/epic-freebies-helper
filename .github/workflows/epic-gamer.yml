@@ -37,6 +37,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      # 登录态持久化：项目把浏览器 profile 存在 app/volumes/user_data 下。
+      # 只要成功登录过一次，后续运行直接复用 cookie，跳过登录流程与 hCaptcha。
+      - name: Restore Epic login state
+        uses: actions/cache@v4
+        with:
+          path: app/volumes/user_data
+          key: epic-userdata-${{ github.repository }}-${{ github.run_id }}
+          restore-keys: |
+            epic-userdata-${{ github.repository }}-
+
       - name: Install uv
         uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
         with:
@@ -98,6 +108,8 @@ jobs:
           BROWSER_PROXY: ${{ secrets.BROWSER_PROXY }}
           HEADLESS: virtual
           DISABLE_BEZIER_TRAJECTORY: false
+          # 登录最多尝试 8 轮（默认 5）。数据中心 IP 下验证码难度偏高，多给几轮机会。
+          AUTH_MAX_ATTEMPTS: '8'
           # 在 Actions 中我们依靠 GitHub 的 cron 触发，所以关闭内部调度器
           ENABLE_APSCHEDULER: false
           # 移动端限免（默认关闭）。开启方式：仓库 Settings -> Secrets and
